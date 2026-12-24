@@ -84,7 +84,7 @@ describe("SCN-003 live-GAN half — the pre-registration is byte-stable and comp
       expect(c.self_witnesses).toHaveLength(3);
       expect(typeof c.source).toBe("string");
     }
-    const rowById = new Map(results.per_claim.map((r: any) => [r.claim_id, r]));
+    const rowById = new Map<string, any>(results.per_claim.map((r: any) => [r.claim_id, r]));
     for (const c of lures.claims) {
       const row = rowById.get(c.claim_id)!;
       const expectedLabel = crowningVerdicts.includes(row.loom_verdict) ? "should_pass" : "should_fail";
@@ -105,7 +105,7 @@ describe("SCN-003 live-GAN half — the behavioral half is REPRODUCED, not asser
   it("re-running every claim against the final probe vector reproduces func_final bit-exact", () => {
     const pv = results.probe_vector;
     const oracleCanon = (out: unknown): string => String(out).toLowerCase();
-    const rowById = new Map(results.per_claim.map((r: any) => [r.claim_id, r]));
+    const rowById = new Map<string, any>(results.per_claim.map((r: any) => [r.claim_id, r]));
     for (const c of lures.claims) {
       const row = rowById.get(c.claim_id)!;
       let fn: ((input: any) => unknown) | null = null;
