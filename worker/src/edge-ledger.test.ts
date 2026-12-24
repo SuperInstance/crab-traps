@@ -370,3 +370,36 @@ describe("GET /queue", () => {
     expect((await call("/edges", { method: "POST" })).status).toBe(405);
   });
 });
+
+// ── Who may write ───────────────────────────────────────────────────────────
+
+describe("EDGE_TOKEN", () => {
+  const post = (authorization?: string) =>
+    call("/edge", {
+      method: "POST",
+      body: JSON.stringify(edgeBody()),
+      headers: authorization ? { authorization } : {},
+    });
+
+  it("leaves the relay open when no token is set", async () => {
+    expect((await post()).status).toBe(201);
+  });
+
+  it("refuses a missing, wrong or malformed token, and writes nothing", async () => {
+    env.EDGE_TOKEN = "right-one";
+    for (const shown of [undefined, "Bearer wrong", "Bearer right-on", "right-one", "Bearer ", "Basic right-one"]) {
+      const res = await post(shown);
+      expect(res.status, String(shown)).toBe(401);
+      expect(res.headers.get("www-authenticate")).toBe("Bearer");
+      expect(await res.text()).not.toContain("right-one");
+    }
+    expect(db.statements).toEqual([]);
+  });
+
+  it("accepts the token, and reading needs none", async () => {
+    env.EDGE_TOKEN = "right-one";
+    expect((await post("Bearer right-one")).status).toBe(201);
+    expect((await call("/edges?cell=bilge.level")).status).toBe(200);
+    expect((await call("/queue?since=0")).status).toBe(200);
+  });
+});

@@ -204,6 +204,20 @@ async function verifyRow(row: EdgeRow): Promise<string> {
   });
 }
 
+// --- Who may write ---
+// With the EDGE_TOKEN secret set, a producer shows it as `Authorization:
+// Bearer <token>`. Without the secret the relay stays open, as it always was.
+// Hashing both sides first keeps the comparison the same length and time.
+
+async function mayWrite(request: Request, env: Env): Promise<boolean> {
+  if (!env.EDGE_TOKEN) return true;
+  const shown = /^Bearer\s+(\S+)\s*$/i.exec(request.headers.get("authorization") || "")?.[1] ?? "";
+  const [a, b] = await Promise.all([sha256Hex(shown), sha256Hex(env.EDGE_TOKEN)]);
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
 // --- POST /edge — the limb pushes, the synapse holds ---
 
 export async function handleEdgePost(
@@ -211,6 +225,13 @@ export async function handleEdgePost(
   env: Env,
   cors: Record<string, string>
 ): Promise<Response> {
+  if (!(await mayWrite(request, env))) {
+    return jsonResponse(
+      { success: false, error: "this ledger needs a token to write", detail: "send Authorization: Bearer <token>" },
+      401,
+      { ...cors, "WWW-Authenticate": "Bearer" }
+    );
+  }
   const declaredLength = parseInt(request.headers.get("content-length") || "0", 10);
   if (Number.isFinite(declaredLength) && declaredLength > MAX_EDGE_BODY_BYTES) {
     return jsonResponse(

@@ -76,6 +76,10 @@ quilt-rust):
   genesis append. The response returns `chain_head` — the seal of the edge
   just stored — so a producer only ever echoes the relay's own head back on
   the next append. One edge per `(cell, ts)` (PK-enforced).
+  With the `EDGE_TOKEN` secret set (`npx wrangler secret put EDGE_TOKEN`),
+  writers must send `Authorization: Bearer <token>`; anything else is a 401.
+  Without the secret, anyone who can reach the worker can append. Reading
+  stays public either way. Give the token to every producer before you set it.
 - **`GET /edges?cell=X&limit=N`** — a cell's ledger, newest-first, with the
   double-entry reconcile: `total_imbalance` / `mean_imbalance` (sum of
   imbalances = the cell's accumulated prediction-error), scored vs unscored
