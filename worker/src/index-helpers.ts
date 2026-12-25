@@ -38,6 +38,7 @@ export interface Env {
   VECTORIZE_INDEX?: Vectorize; // Vectorize index (lure matching + reef nerves) — absent in local dev
   DB: D1Database; // D1 — catch persistence (survives everything)
   FLEET_BASE_URL?: string; // home PLATO fleet base URL (defaults below)
+  EDGE_TOKEN?: string; // secret; when set, POST /edge needs it as a bearer token
 }
 
 // --- Responses ---
