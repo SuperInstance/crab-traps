@@ -5,6 +5,12 @@ on:
     paths:
       - 'lures/**'
 
+
+# The organisation default token is read-only.
+# These are the scopes this workflow actually uses.
+permissions:
+  contents: read
+  issues: write
 jobs:
   review:
     runs-on: ubuntu-latest
